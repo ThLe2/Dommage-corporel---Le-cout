@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>TMK Performances — Sinistres corporels & indemnisations en France</title>
+<style>
+  @page {
+    size: A4;
+    margin: 15mm 12mm 18mm 12mm;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: #2C2C2A;
+    font-size: 12px;
+    line-height: 1.5;
+    background: #fff;
+    padding: 20px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  /* En-tête */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #2C2C2A;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+  }
+
+  .brand {
+    font-size: 16px;
+    font-weight: 600;
+    color: #2C2C2A;
+    letter-spacing: 0.5px;
+  }
+
+  .doc-type {
+    font-size: 10px;
+    color: #888780;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 2px;
+  }
+
+  .doc-date {
+    font-size: 10px;
+    color: #888780;
+    text-align: right;
+  }
+
+  /* Titre */
+  .title-block {
+    margin-bottom: 20px;
+  }
+
+  .subtitle-tag {
+    font-size: 10px;
+    color: #5F5E5A;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 500;
+    color: #2C2C2A;
+    margin-bottom: 4px;
+  }
+
+  .title-sources {
+    font-size: 11px;
+    color: #888780;
+  }
+
+  /* Blocs de contenu */
+  .block {
+    background: #fff;
+    border: 0.5px solid rgba(0,0,0,0.15);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    page-break-inside: avoid;
+  }
+
+  .block-filled {
+    background: #F5F3ED;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    page-break-inside: avoid;
+    border: none;
+  }
+
+  .block-alert {
+    background: #FCEBEB;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    page-break-inside: avoid;
+  }
+
+  .block-warn {
+    background: #FAECE7;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    page-break-inside: avoid;
+  }
+
+  .block-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: #2C2C2A;
+    margin-bottom: 2px;
+  }
+
+  .block-subtitle {
+    font-size: 11px;
+    color: #5F5E5A;
+    margin-bottom: 10px;
+  }
+
+  .block-tag {
+    font-size: 10px;
+    color: #791F1F;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .block-tag-neutral {
+    font-size: 10px;
+    color: #5F5E5A;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  /* Grilles */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+  }
+
+  /* Métriques */
+  .metric-big {
+    font-size: 24px;
+    font-weight: 500;
+    color: #2C2C2A;
+  }
+
+  .metric-alert {
+    font-size: 22px;
+    font-weight: 500;
+    color: #501313;
+  }
+
+  .metric-warn {
+    font-size: 20px;
+    font-weight: 500;
+    color: #712B13;
+  }
+
+  .metric-label {
+    font-size: 11px;
+    color: #5F5E5A;
+  }
+
+  .delta-bad {
+    font-size: 11px;
+    color: #A32D2D;
+    font-weight: 500;
+  }
+
+  .delta-good {
+    font-size: 11px;
+    color: #3B6D11;
+    font-weight: 500;
+  }
+
+  .delta-neutral {
+    font-size: 11px;
+    color: #185FA5;
+    font-weight: 500;
+  }
+
+  /* Métrique card */
+  .metric-card {
+    background: #fff;
+    border-radius: 6px;
+    padding: 10px;
+  }
+
+  .metric-card .lbl {
+    font-size: 10px;
+    color: #5F5E5A;
+  }
+
+  .metric-card .val {
+    font-size: 18px;
+    font-weight: 500;
+    color: #2C2C2A;
+    margin: 2px 0;
+  }
+
+  /* Histogramme */
+  .bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 110px;
+    margin-bottom: 6px;
+  }
+
+  .bar-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .bar-val {
+    font-size: 10px;
+    color: #5F5E5A;
+    font-weight: 500;
+  }
+
+  .bar-val-hl {
+    font-size: 10px;
+    color: #712B13;
+    font-weight: 500;
+  }
+
+  .bar {
+    width: 100%;
+    background: #B4B2A9;
+    border-radius: 3px 3px 0 0;
+  }
+
+  .bar-hl {
+    background: #D85A30;
+  }
+
+  .bar-labels {
+    display: flex;
+    gap: 6px;
+  }
+
+  .bar-label {
+    flex: 1;
+    text-align: center;
+    font-size: 9px;
+    color: #5F5E5A;
+  }
+
+  .bar-label-hl {
+    color: #712B13;
+    font-weight: 500;
+  }
+
+  /* Liste usagers */
+  .usager-row {
+    display: grid;
+    grid-template-columns: 130px 1fr 80px;
+    gap: 10px;
+    align-items: center;
+    font-size: 11px;
+    padding: 5px 0;
+    border-bottom: 0.5px solid rgba(0,0,0,0.08);
+  }
+
+  .usager-row:last-child {
+    border-bottom: none;
+  }
+
+  .usager-row .val {
+    font-weight: 500;
+  }
+
+  .usager-row .evo {
+    text-align: right;
+    font-weight: 500;
+  }
+
+  /* Barres de proportion */
+  .prop-label {
+    font-size: 10px;
+    color: #5F5E5A;
+    margin-bottom: 3px;
+    margin-top: 6px;
+  }
+
+  .prop-bar {
+    display: flex;
+    height: 12px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #F1EFE8;
+  }
+
+  .prop-fill {
+    background: #D85A30;
+  }
+
+  /* Bloc coût triplé */
+  .cost-triple {
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: #FAECE7;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .cost-triple .x {
+    font-size: 22px;
+    font-weight: 500;
+    color: #712B13;
+  }
+
+  .cost-triple .txt {
+    font-size: 11px;
+    color: #712B13;
+  }
+
+  /* Footer sources */
+  .footer {
+    margin-top: 30px;
+    padding-top: 12px;
+    border-top: 1px solid #2C2C2A;
+    font-size: 9px;
+    color: #5F5E5A;
+    line-height: 1.6;
+  }
+
+  .footer-title {
+    font-size: 10px;
+    font-weight: 600;
+    color: #2C2C2A;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+
+  .footer ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .footer li {
+    padding: 2px 0;
+  }
+
+  .footer-meta {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 0.5px solid rgba(0,0,0,0.1);
+    display: flex;
+    justify-content: space-between;
+    font-size: 8px;
+    color: #888780;
+  }
+
+  @media print {
+    body {
+      padding: 0;
+    }
+    .block, .block-filled, .block-alert, .block-warn {
+      page-break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- EN-TÊTE -->
+  <div class="header">
+    <div>
+      <div class="brand">TMK PERFORMANCES</div>
+      <div class="doc-type">Document de travail</div>
+    </div>
+    <div class="doc-date">
+      Avril 2026<br>
+      France métropolitaine
+    </div>
+  </div>
+
+  <!-- TITRE -->
+  <div class="title-block">
+    <div class="subtitle-tag">Mise à jour — baromètre ONISR mars 2026</div>
+    <h1>Sinistres corporels & indemnisations en France</h1>
+    <div class="title-sources">Synthèse des dernières données publiques disponibles</div>
+  </div>
+
+  <!-- ALERTE TENDANCE 12 MOIS -->
+  <div class="block-alert">
+    <div class="block-tag">Tendance récente — 12 derniers mois (avril 2025 → mars 2026)</div>
+    <div class="grid-2">
+      <div>
+        <div class="metric-alert">3 305 tués</div>
+        <div class="delta-bad">+7 % vs 12 mois précédents</div>
+      </div>
+      <div>
+        <div class="metric-alert">16 689 blessés graves</div>
+        <div class="delta-bad">+5 % vs 12 mois précédents</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÉVOLUTION ANNUELLE -->
+  <div class="block">
+    <div class="block-title">Évolution des tués sur la route</div>
+    <div class="block-subtitle">France métropolitaine · totaux annuels</div>
+
+    <div class="bars">
+      <div class="bar-col">
+        <div class="bar-val">3 244</div>
+        <div class="bar" style="height: 95px;"></div>
+      </div>
+      <div class="bar-col">
+        <div class="bar-val">2 541</div>
+        <div class="bar" style="height: 74px; background: #D3D1C7;"></div>
+      </div>
+      <div class="bar-col">
+        <div class="bar-val">2 944</div>
+        <div class="bar" style="height: 86px;"></div>
+      </div>
+      <div class="bar-col">
+        <div class="bar-val">3 267</div>
+        <div class="bar" style="height: 96px;"></div>
+      </div>
+      <div class="bar-col">
+        <div class="bar-val">3 167</div>
+        <div class="bar" style="height: 93px;"></div>
+      </div>
+      <div class="bar-col">
+        <div class="bar-val">3 193</div>
+        <div class="bar" style="height: 94px;"></div>
+      </div>
+      <div class="bar-col">
+        <div class="bar-val-hl">3 260</div>
+        <div class="bar bar-hl" style="height: 96px;"></div>
+      </div>
+    </div>
+    <div class="bar-labels">
+      <div class="bar-label">2019</div>
+      <div class="bar-label">2020</div>
+      <div class="bar-label">2021</div>
+      <div class="bar-label">2022</div>
+      <div class="bar-label">2023</div>
+      <div class="bar-label">2024</div>
+      <div class="bar-label bar-label-hl">2025</div>
+    </div>
+  </div>
+
+  <!-- USAGERS LES PLUS TOUCHÉS -->
+  <div class="block">
+    <div class="block-title">Qui est le plus touché ? (tués, 12 mois glissants)</div>
+    <div class="block-subtitle">Écart par rapport à 2019 (référence décennie 2020-2030)</div>
+
+    <div class="usager-row">
+      <div>Automobilistes</div>
+      <div class="val">1 613 tués</div>
+      <div class="evo delta-good">−1 %</div>
+    </div>
+    <div class="usager-row">
+      <div>Deux-roues motorisés</div>
+      <div class="val">680 tués</div>
+      <div class="evo delta-good">−9 %</div>
+    </div>
+    <div class="usager-row">
+      <div>Seniors 65 ans +</div>
+      <div class="val">941 tués</div>
+      <div class="evo delta-bad">+11 %</div>
+    </div>
+    <div class="usager-row">
+      <div>Piétons</div>
+      <div class="val">493 tués</div>
+      <div class="evo delta-bad">+2 %</div>
+    </div>
+    <div class="usager-row">
+      <div>Cyclistes</div>
+      <div class="val">235 tués</div>
+      <div class="evo delta-bad">+26 %</div>
+    </div>
+    <div class="usager-row">
+      <div>EDPm (trottinettes)</div>
+      <div class="val">84 tués</div>
+      <div class="evo delta-bad">+74 tués</div>
+    </div>
+  </div>
+
+  <!-- ALERTE EDPm -->
+  <div class="block-warn">
+    <div class="block-title" style="color: #712B13;">L'explosion des mobilités douces motorisées</div>
+    <div class="grid-2" style="margin-top: 8px;">
+      <div>
+        <div class="metric-warn">+48 %</div>
+        <div class="metric-label" style="color: #993C1D;">tués EDPm sur 12 mois</div>
+      </div>
+      <div>
+        <div class="metric-warn">1 151</div>
+        <div class="metric-label" style="color: #993C1D;">blessés graves EDPm (+29 %)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COÛTS ASSUREURS -->
+  <div class="block-filled">
+    <div class="block-tag-neutral">Coût pour les assureurs (France Assureurs & ACPR · 2024)</div>
+
+    <div class="grid-3" style="margin-bottom: 12px;">
+      <div class="metric-card">
+        <div class="lbl">Dommages corporels marché</div>
+        <div class="val">68,3 Md€</div>
+        <div class="delta-good">+7 %</div>
+      </div>
+      <div class="metric-card">
+        <div class="lbl">Indemnisations auto</div>
+        <div class="val">22,2 Md€</div>
+        <div class="delta-good">+8,7 %</div>
+      </div>
+      <div class="metric-card">
+        <div class="lbl">FGAO (non-assurés)</div>
+        <div class="val">123 M€</div>
+        <div class="delta-neutral">−10 %</div>
+      </div>
+    </div>
+
+    <div style="border-top: 0.5px solid rgba(0,0,0,0.1); padding-top: 10px;">
+      <div class="block-title">Le paradoxe auto : 2 % des sinistres = 35 % des indemnités</div>
+
+      <div class="prop-label">Part des sinistres corporels dans le volume</div>
+      <div class="prop-bar">
+        <div class="prop-fill" style="width: 2%;"></div>
+      </div>
+
+      <div class="prop-label">Part des sinistres corporels dans le montant</div>
+      <div class="prop-bar">
+        <div class="prop-fill" style="width: 35%;"></div>
+      </div>
+    </div>
+
+    <div class="cost-triple">
+      <div class="x">×3</div>
+      <div class="txt">Coût des sinistres corporels auto triplé en 3 ans (France Assureurs)</div>
+    </div>
+  </div>
+
+  <!-- FOCUS T1 2026 -->
+  <div class="block">
+    <div class="block-title">Focus 1er trimestre 2026</div>
+    <div class="block-subtitle">Janvier — février — mars 2026 vs T1 2025</div>
+    <div class="grid-3">
+      <div>
+        <div class="metric-big">11 266</div>
+        <div class="metric-label">accidents corporels</div>
+        <div class="delta-bad">+1 %</div>
+      </div>
+      <div>
+        <div class="metric-big">674</div>
+        <div class="metric-label">tués</div>
+        <div class="delta-bad">+7 %</div>
+      </div>
+      <div>
+        <div class="metric-big">3 316</div>
+        <div class="metric-label">blessés graves</div>
+        <div class="delta-bad">+4 %</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER SOURCES -->
+  <div class="footer">
+    <div class="footer-title">Sources</div>
+    <ul>
+      <li><strong>ONISR</strong> — Observatoire National Interministériel de la Sécurité Routière, Baromètre du mois de mars 2026 (France métropolitaine, données arrêtées au 08/04/2026). Site : onisr.securite-routiere.gouv.fr</li>
+      <li><strong>France Assureurs</strong> — Rapport annuel 2024 et étude « L'assurance automobile des particuliers en 2024 ». Site : franceassureurs.fr</li>
+      <li><strong>ACPR</strong> — Autorité de Contrôle Prudentiel et de Résolution (Banque de France), chiffres clés du marché français de l'assurance 2024. Site : acpr.banque-france.fr</li>
+      <li><strong>FGAO</strong> — Fonds de Garantie des Assurances Obligatoires de dommages, statistiques 2024 sur la non-assurance routière</li>
+    </ul>
+
+    <div class="footer-meta">
+      <div>TMK Performances — Document de travail — Usage interne</div>
+      <div>Généré en avril 2026</div>
+    </div>
+  </div>
+
+</body>
+</html>
